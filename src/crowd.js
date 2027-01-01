@@ -148,7 +148,7 @@ export function createCrowd({ models, figures, seed = 0, detail = 1, minSize = 0
   }
 
   // Scratch values, reused for every figure.
-  const pose = { x: 0, y: 0, z: 0, heading: 0, walked: 0, clip: '', time: 0, clipB: '', timeB: 0, mix: 0, visible: true, react: 1 };
+  const pose = { x: 0, y: 0, z: 0, heading: 0, pitch: 0, bank: 0, walked: 0, clip: '', time: 0, clipB: '', timeB: 0, mix: 0, visible: true, react: 1 };
   const frames = { a: 0, b: 0, mix: 0 };
   const toLocal = new Matrix4();
   const clipSpace = new Matrix4();
@@ -208,9 +208,9 @@ export function createCrowd({ models, figures, seed = 0, detail = 1, minSize = 0
     const wide = f.scale * f.girth;
     d[o] = f.a0; d[o + 1] = f.a1; d[o + 2] = f.am; d[o + 3] = f.mix;
     d[o + 4] = f.b0; d[o + 5] = f.b1; d[o + 6] = f.bm; d[o + 7] = f.row;
-    d[o + 8] = f.px; d[o + 9] = f.py; d[o + 10] = f.pz;
+    d[o + 8] = f.px; d[o + 9] = f.py; d[o + 10] = f.pz; d[o + 11] = f.pitch;
     d[o + 12] = Math.sin(f.facing); d[o + 13] = Math.cos(f.facing); d[o + 14] = f.scale; d[o + 15] = wide;
-    d[o + 16] = f.r; d[o + 17] = f.g; d[o + 18] = f.b;
+    d[o + 16] = f.r; d[o + 17] = f.g; d[o + 18] = f.b; d[o + 19] = f.bank;
   }
 
   function write(f, level) {
@@ -222,9 +222,20 @@ export function createCrowd({ models, figures, seed = 0, detail = 1, minSize = 0
     const cos = Math.cos(f.facing);
     const m = matrix.array;
     let o = slot * 16;
-    m[o] = cos * wide; m[o + 1] = 0; m[o + 2] = -sin * wide; m[o + 3] = 0;
-    m[o + 4] = 0; m[o + 5] = f.scale; m[o + 6] = 0; m[o + 7] = 0;
-    m[o + 8] = sin * wide; m[o + 9] = 0; m[o + 10] = cos * wide; m[o + 11] = 0;
+    if (f.pitch === 0 && f.bank === 0) {
+      m[o] = cos * wide; m[o + 1] = 0; m[o + 2] = -sin * wide; m[o + 3] = 0;
+      m[o + 4] = 0; m[o + 5] = f.scale; m[o + 6] = 0; m[o + 7] = 0;
+      m[o + 8] = sin * wide; m[o + 9] = 0; m[o + 10] = cos * wide; m[o + 11] = 0;
+    } else {
+      // Leaning first, then the nose up or down, then the direction.
+      const sp = Math.sin(f.pitch);
+      const cp = Math.cos(f.pitch);
+      const sb = Math.sin(f.bank);
+      const cb = Math.cos(f.bank);
+      m[o] = (cos * cb + sin * sp * sb) * wide; m[o + 1] = -cp * sb * wide; m[o + 2] = (cos * sp * sb - sin * cb) * wide; m[o + 3] = 0;
+      m[o + 4] = (cos * sb - sin * sp * cb) * f.scale; m[o + 5] = cp * cb * f.scale; m[o + 6] = (-sin * sb - cos * sp * cb) * f.scale; m[o + 7] = 0;
+      m[o + 8] = sin * cp * wide; m[o + 9] = sp * wide; m[o + 10] = cos * cp * wide; m[o + 11] = 0;
+    }
     m[o + 12] = f.px; m[o + 13] = f.py; m[o + 14] = f.pz; m[o + 15] = 1;
     o = slot * 4;
     a.array[o] = f.a0; a.array[o + 1] = f.a1; a.array[o + 2] = f.am; a.array[o + 3] = f.mix;
@@ -277,7 +288,7 @@ export function createCrowd({ models, figures, seed = 0, detail = 1, minSize = 0
         if (!f.visible) continue;
         const { baked, levels } = f.model;
         pose.x = f.x; pose.y = f.y; pose.z = f.z; pose.heading = f.heading;
-        pose.mix = 0;
+        pose.pitch = pose.bank = pose.mix = 0;
         pose.visible = true;
         pose.react = 1;
         const reacts = live !== null && live.steer(f, seconds);
@@ -285,7 +296,8 @@ export function createCrowd({ models, figures, seed = 0, detail = 1, minSize = 0
         if (!pose.visible) continue;
         if (reacts) live.move(f, seconds, pose);
         const { center, radius } = baked.sphere;
-        const r = (radius + Math.sqrt(center.x * center.x + center.z * center.z)) * f.scale * Math.max(1, f.girth) * (reacts ? 1.3 : 1); // room for a raised arm
+        const leans = pose.pitch !== 0 || pose.bank !== 0;
+        const r = (radius + Math.sqrt(center.x * center.x + center.z * center.z) + (leans ? 2 * Math.abs(center.y) : 0)) * f.scale * Math.max(1, f.girth) * (reacts ? 1.3 : 1); // room for a raised arm
         const cy = pose.y + center.y * f.scale;
         let level = 0;
         let shown = true;
@@ -300,7 +312,7 @@ export function createCrowd({ models, figures, seed = 0, detail = 1, minSize = 0
           }
           if (!shown && lights && !shadowInside(pose.x, cy, pose.z, r)) continue;
         }
-        f.px = pose.x; f.py = pose.y; f.pz = pose.z; f.facing = pose.heading;
+        f.px = pose.x; f.py = pose.y; f.pz = pose.z; f.facing = pose.heading; f.pitch = pose.pitch; f.bank = pose.bank;
         frameAt(baked.clip(pose.clip), pose.time, frames);
         f.a0 = frames.a; f.a1 = frames.b; f.am = frames.mix;
         f.mix = Math.min(1, Math.max(0, pose.mix));

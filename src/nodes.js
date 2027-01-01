@@ -1,7 +1,7 @@
 // Drawing with WebGPURenderer, on WebGPU as well as on its WebGL 2 fallback. Written once in TSL.
 import * as THREE from 'three/webgpu';
 import {
-  Fn, If, attribute, cross, dot, float, int, ivec2, mat3, materialColor, mix, normalLocal, normalize, positionGeometry, tangentLocal, texture, textureLoad, transpose, uv, varying, vec3, vec4,
+  Fn, If, attribute, cos, cross, dot, float, int, ivec2, mat3, materialColor, mix, normalLocal, normalize, positionGeometry, sin, tangentLocal, texture, textureLoad, transpose, uv, varying, vec3, vec4,
 } from 'three/tsl';
 import { TEXELS } from './body/index.js';
 
@@ -111,7 +111,18 @@ export function nodeMaterials({ position = null, material: make = convert } = {}
         const c = attribute('crowdTurn', 'vec4');
         const place = attribute('crowdPlace', 'vec4');
         const wide = vec3(c.w, c.z, c.w);
-        const turned = (v) => vec3(v.x.mul(c.y).add(v.z.mul(c.x)), v.y, v.z.mul(c.y).sub(v.x.mul(c.x)));
+        // Leaning to the side, then the nose up or down, then the direction.
+        const sp = sin(place.w).toVar();
+        const cp = cos(place.w).toVar();
+        const lean = attribute('crowdTint', 'vec4').w;
+        const sb = sin(lean).toVar();
+        const cb = cos(lean).toVar();
+        const turned = (v) => {
+          const x = v.x.mul(cb).add(v.y.mul(sb)).toVar();
+          const up = v.y.mul(cb).sub(v.x.mul(sb)).toVar();
+          const z = v.z.mul(cp).sub(up.mul(sp)).toVar();
+          return vec3(x.mul(c.y).add(z.mul(c.x)), up.mul(cp).add(v.z.mul(sp)), z.mul(c.y).sub(x.mul(c.x)));
+        };
         normalLocal.assign(normalize(turned(normal.div(wide))));
         if (material.normalMap && model.levels.every((l) => l.parts.every((m) => m.geometry.attributes.tangent))) tangentLocal.assign(normalize(turned(linear.mul(tangentLocal).mul(wide))));
         const out = turned(point.mul(wide)).add(place.xyz).toVar();

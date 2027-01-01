@@ -30,6 +30,11 @@
       "import": "./src/nodes.js",
       "default": "./src/nodes.js"
     },
+    "./swarm": {
+      "types": "./types/swarm.d.ts",
+      "import": "./src/swarm/index.js",
+      "default": "./src/swarm/index.js"
+    },
     "./body": {
       "types": "./types/body.d.ts",
       "import": "./src/body/index.js",

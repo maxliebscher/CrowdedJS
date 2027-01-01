@@ -99,6 +99,10 @@ export function poseVertex(
 /** State of one figure at one moment. `mix` is the weight of `clipB`. */
 export interface Pose {
   x: number; y: number; z: number; heading: number;
+  /** Nose up, in radians. 0 before every sample. */
+  pitch: number;
+  /** Leaning to the left, as in a turn with a rising heading. 0 before every sample. */
+  bank: number;
   clip: string; time: number; clipB: string; timeB: number; mix: number;
   visible: boolean;
   /** 0 to 1: how far automatic reactions show. 1 before every sample. */
