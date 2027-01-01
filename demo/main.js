@@ -1,7 +1,7 @@
 import * as T from 'three';
 import { prepareValley } from './stage.js';
 import { createTour, views } from './tour.js';
-import { valleyCamera } from './camera.js';
+import { lookAround, valleyCamera } from './camera.js';
 import { connectControls } from './controls.js';
 
 const canvas=document.getElementById('flight');
@@ -10,6 +10,7 @@ const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const camera=valleyCamera(canvas.clientWidth/Math.max(1,canvas.clientHeight));
 const tour=createTour(camera.aspect,reduced.matches);
 const {flock}=tour;
+const look=lookAround(), ahead=new T.Vector3();
 let ready=false, inView=true, dirty=true, last=0, request=0, renders=0, captureLayer;
 
 // The WebGPU renderer selects its WebGL 2 backend on devices without WebGPU.
@@ -21,7 +22,7 @@ renderer.onDeviceLost=()=>{
   }
 };
 const {scene,update,crowd}=await prepareValley(renderer,flock);
-const controls=connectControls(tour,requestDraw,tap);
+const controls=connectControls(tour,requestDraw,tap,look);
 // ?view=wave opens that view and stays on it.
 const wanted=views.findIndex(view=>view.id===task.get('view'));
 if(wanted>=0) controls.select(wanted);
@@ -32,6 +33,10 @@ function draw(dt) {
   if(tour.index!==index) controls.update();
   controls.advance();
   tour.camera(camera);
+  look.update(dt);
+  // The landing circles its butterfly, every other view the middle of the meadow.
+  const at=tour.index===1 ? flock.flies[0] : ahead.set(0,1.4,0);
+  look.apply(camera,camera.position.distanceTo(at));
   update(camera,tour.active,tour.scale);
   renderer.render(scene,camera);
   captureLayer?.();
@@ -40,7 +45,8 @@ function draw(dt) {
 
 // Input always gets the next frame. Stop entirely for still or hidden views.
 function sync() {
-  if(!ready || document.hidden || !inView || (reduced.matches && !dirty)) {
+  const still=reduced.matches && !look.moving || controls.paused;
+  if(!ready || document.hidden || !inView || (still && !dirty)) {
     cancelAnimationFrame(request);
     request=last=0;
   } else if(!request) request=requestAnimationFrame(tick);
@@ -49,14 +55,15 @@ function tick(now) {
   request=0;
   const delta=last ? now-last : 0;
   if(dirty || !last || delta>=1000/60-.5) {
-    draw(dirty ? 0 : Math.min(.1,delta/1000));
+    draw(dirty || controls.paused ? 0 : Math.min(.1,delta/1000));
     dirty=false;
     last=now;
   }
   sync();
 }
-function requestDraw() {
-  dirty=true;
+// A fresh frame without time passing. Pause only needs the loop to start or stop.
+function requestDraw(fresh=true) {
+  if(fresh) dirty=true;
   sync();
 }
 function resize() {

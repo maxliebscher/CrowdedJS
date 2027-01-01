@@ -46,7 +46,7 @@ Each image opens that view of Monarch Valley.
   <a href="https://maxliebscher.github.io/CrowdedJS/?view=sun"><img src="docs/media/view-sun.webp" width="100%" alt="The whole swarm against the low sun"></a>
 </p>
 
-The [demo](https://maxliebscher.github.io/CrowdedJS/) plays through these views. Your first input takes over: use the arrow buttons or keys, swipe, or select the title to jump to a view. The four size buttons change the population from 96 to 12,000. Tap the meadow to gather the butterflies or Shift-click to scatter them. Reduced motion shows still views.
+The [demo](https://maxliebscher.github.io/CrowdedJS/) plays through these views. Your first input takes over: use the arrow buttons or keys, swipe along the bar, or select the title to jump to a view. **Space** pauses and a drag looks around. The four size buttons change the population from 96 to 12,000. Tap the meadow to gather the butterflies or Shift-click to scatter them. Reduced motion shows still views.
 
 ## Quick start
 
@@ -138,6 +138,10 @@ Then open [Monarch Valley](http://127.0.0.1:5320/CrowdedJS/). `npm run build` wr
 - There is no morph target animation, cloth simulation or general obstacle avoidance. The demo supplies its own flight paths, separation and landing logic.
 - The demo can show up to 12,000 butterflies. Each has its own flight path and wing timing. Distant wings use simpler geometry and may overlap. Capacity depends on the device and model.
 - The optional `crowdedjs/people` generator is experimental and may change.
+
+## Planned
+
+- **Swarm behaviour in the library.** Flocking, avoiding each other and obstacles, landing and taking off again, and fleeing from a disturbance, for birds, fish, insects and people. Today this logic is part of the demo.
 
 ## Licence
 

@@ -5,7 +5,7 @@ import { poseVertex } from 'crowdedjs';
 import { createTour, sizes, views } from '../demo/tour.js';
 import { flowers, legReach, maxCount, nearCount } from '../demo/flight.js';
 import { monarch } from '../demo/wing.js';
-import { valleyCamera } from '../demo/camera.js';
+import { lookAround, valleyCamera } from '../demo/camera.js';
 
 function advance(tour,frames) {
   for (let frame=0;frame<frames;frame++) tour.advance(1/30);
@@ -131,4 +131,20 @@ test('reduced motion provides stills of each event without unattended cuts',()=>
   tour.setCount(maxCount);
   assert.equal(tour.active,maxCount);
   assert.equal(tour.scale[maxCount-1],1);
+});
+
+test('looking around is limited, stays above the grass and glides back', () => {
+  const look=lookAround(), camera=valleyCamera(1.7);
+  look.drag(40,40);
+  for(let i=0;i<60;i++) look.update(1/60);
+  assert.ok(Math.abs(look.yaw)<=.15 && Math.abs(look.pitch)<=.1 && look.yaw<-.1);
+  look.drag(0,-40);
+  for(let i=0;i<60;i++) look.update(1/60);
+  assert.ok(look.pitch<=0);
+  camera.position.set(0,.5,3);
+  camera.lookAt(0,1.5,0);
+  look.apply(camera,3);
+  assert.ok(camera.position.y>=.35 && camera.position.x!==0);
+  for(let i=0;i<360;i++) look.update(1/60);
+  assert.ok(look.yaw===0 && look.pitch===0 && !look.moving);
 });
