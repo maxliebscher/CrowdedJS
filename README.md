@@ -118,6 +118,7 @@ For WebGPU, use [node materials](docs/API.md#webgpu). The [API reference](docs/A
 | `follow`, `shuffle`, `sequence`, `hold`, `pace`, `daily` | What each figure does over time. |
 | `createPath`, `createLane` | Paths to walk or fly along. |
 | `createBehaviour` | Who does what and when, without drawing. Also `crowdedjs/behaviour`. |
+| `createSwarm` from `crowdedjs/swarm` | Flocks, shoals, insects and people that keep clear of each other and of obstacles, land, take off and flee. |
 | `nodeMaterials` from `crowdedjs/nodes` | The same crowd with `WebGPURenderer`. |
 
 The [API reference](docs/API.md) covers the options, formations, timed reactions and integration with an existing render loop.
@@ -135,13 +136,9 @@ Then open [Monarch Valley](http://127.0.0.1:5320/CrowdedJS/). `npm run build` wr
 
 - Models use +Y up and +Z forward. Baked clips must fit 2,048 texture rows. Reduce the sampling rate or select fewer clips for long animations.
 - Mesh parts and detail levels add draw calls. Detail levels switch immediately. Blending very different poses can narrow limbs.
-- There is no morph target animation, cloth simulation or general obstacle avoidance. The demo supplies its own flight paths, separation and landing logic.
+- There is no morph target animation or cloth simulation. Only members of a [swarm](docs/API.md#swarms) avoid obstacles. The demo supplies its own flight paths, separation and landing logic.
 - The demo can show up to 12,000 butterflies. Each has its own flight path and wing timing. Distant wings use simpler geometry and may overlap. Capacity depends on the device and model.
 - The optional `crowdedjs/people` generator is experimental and may change.
-
-## Planned
-
-- **Swarm behaviour in the library.** Flocking, avoiding each other and obstacles, landing and taking off again, and fleeing from a disturbance, for birds, fish, insects and people. Today this logic is part of the demo.
 
 ## Licence
 

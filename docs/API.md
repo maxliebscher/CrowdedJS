@@ -244,6 +244,56 @@ Use whole counts. A block or column holds at most 100,000 places. A path has at 
 
 `vary(spots, { models, scale, girth, tempo, tints, motion, seed })` turns spots into figures.
 
+## Swarms
+
+`crowdedjs/swarm` works out how birds, fish, insects and people move together. It runs on the processor and needs neither three.js nor a page. Save this as `swarm.mjs` and run `node swarm.mjs`: 200 birds fly round a tower, take fright and come down on a wire. It prints how many of them sit there.
+
+```js
+import { createSwarm, perchLine } from 'crowdedjs/swarm';
+
+const swarm = createSwarm({
+  species: 'bird', count: 200, seed: 1, ground: () => 0,
+  center: [0, 20, -40], home: { position: [0, 20, 0], radius: 40, height: [10, 32] },
+  obstacles: [{ box: [0, 15, 0], size: [8, 30, 8], turn: 0.4 }],
+});
+swarm.startle({ position: [0, 20, 0], at: 5 });
+swarm.land({ perches: perchLine([-15, 9, 20], [15, 9, 20], { spacing: 0.3 }), at: 10 });
+swarm.setTime(50);
+console.log(swarm.stats.perched);
+```
+
+To draw it, pass `figures: swarm.figures({ model: 'bird', clips: { fly: 'Fly', glide: 'Glide', perch: 'Idle' } })` to `createCrowd` and call `swarm.setTime(seconds)` before `crowd.setTime(seconds, camera)`. People take `{ walk, idle }`. For drawing of your own, `swarm.sample(member, out)` gives place, `heading`, `pitch`, `bank`, `beat`, `glide`, `walked` and `mode`.
+
+| Option | Meaning |
+| --- | --- |
+| `count`, `seed` | default 500 and 0 |
+| `species` | `'bird'`, `'fish'`, `'insect'`, `'person'`, or your own: `{ like: 'bird', cruise: 14 }`. `SPECIES` has all numbers, explained in the type declarations. |
+| `center`, `spread`, `heading` | where they start, how far apart, and which way they look |
+| `home` | `{ position, radius, height: [lowest, highest] }`, the area they return to; `roam` from 0 to 1 is how far the flock drifts about in it |
+| `attractors` | `[{ position, radius, strength }]`. A `position` may be a function of the time, a `strength` below 0 drives away. People walk from one to the next. |
+| `flyways` | `[{ points, radius, closed, strength }]`, ways to follow |
+| `obstacles` | `{ sphere, radius }` or `{ box, size, turn }` |
+| `ground`, `ceiling`, `distance` | height as `(x, z) => y`, the upper limit such as the surface of the water, and a distance function `(x, y, z) => metres` for any other shape |
+| `step` | seconds of a fixed step, default 1/60 |
+
+| Call | What it does |
+| --- | --- |
+| `setTime(seconds)`, `update(seconds)` | go to a time, or on by the length of a frame (at most 0.1 s) |
+| `startle({ position, radius, strength, at })` | a fright, handed on from neighbour to neighbour as a wave |
+| `land({ perches, share, at })` | come down on perches from `perchLine`, `perchArea` or a list of `{ position, heading }` |
+| `takeOff({ from, speed, over, at })` | leave them again, from one place outwards or all within `over` seconds |
+| `record()`, `replay(entries)` | everything that was asked for, as plain data |
+
+Without `at` a call takes effect now. `mode` is `FLYING`, `LANDING`, `PERCHED` or `LEAVING`; people only ever have the first and cannot land.
+
+**Neighbours.** Each member heeds its nearest six or seven, however far apart they are within `sight`. People take on a little of the pace of those who go the same way and plan their steps round everybody else.
+
+**Repeatable.** The same seed, calls and time give the same state at any frame rate. Every step on the way is worked out: a jump ahead takes as long as the steps it skips, and going back starts over. Functions you pass must depend on their arguments only. The last digits may differ between JavaScript engines.
+
+**Limits that hold.** At every step members keep `gap` between their centres and `body` from everything solid, and stay within `speed` and `turn`. On perches, and on the way to and from them, they sit closer: `perchGap`. Whoever finds no free place stays where it was for that step. Keep obstacles and `ground` still while the swarm runs. If the members do not fit at the start, `createSwarm` says so.
+
+The behaviour follows published work: [Reynolds 1987](https://doi.org/10.1145/37401.37406) and [1999](https://www.red3d.com/cwr/steer/) on steering, [Ballerini et al. 2008](https://doi.org/10.1073/pnas.0711437105) on counting neighbours instead of metres, [Hildenbrandt, Carere and Hemelrijk 2010](https://doi.org/10.1093/beheco/arq149) on flying starlings, [Attanasi et al. 2014](https://doi.org/10.1038/nphys3035) on how a turn travels through a flock, [van den Berg et al. 2011](https://doi.org/10.1007/978-3-642-19457-3_1) on people who make way for each other and [Hoetzlein 2014](https://ramakarl.com/pdfs/2014_Hoetzlein_FastFixedRadius_Neighbors.pdf) on sorting into a grid.
+
 ## Crowd
 
 - `setTime(seconds, camera, lights)`: without a camera all figures are drawn in full detail, which suits mirrors and cube maps. Without `lights` no shadow caster is dropped.
@@ -276,14 +326,14 @@ The default id is `crowdedjs`. For a reflection, supply `camera: null` for full 
 ## Limits
 
 - Clips are blended matrix by matrix. Short fades look right; a long half-and-half blend of very different poses thins the limbs.
-- Figures stay upright and stand at one height; on steep ground one foot hovers or sinks.
+- Figures stay upright, unless their motion gives `pitch` or `bank`, and stand at one height; on steep ground one foot hovers or sinks.
 - Reactions: figures step aside only from standing, by up to about 1.9 m, and keep clear of the places where others stand. Walkers never leave their lane; they halt only if nobody walks close behind. Faces and eyes do not move. Computed gestures use the right arm.
 - Daily life: strolling goes in straight lines; groups keep their arrangement while they walk.
-- Walkers do not avoid each other or obstacles. Columns and streams keep their distance because they share one pace.
+- Walkers with `follow` do not avoid each other or obstacles; people of a [swarm](#swarms) do. Columns and streams keep their distance because they share one pace.
 - Standing figures turn on the spot only in reactions, with the walk clip.
 - Distance levels switch without a cross-fade.
 - No morph targets, no motion vectors, no cloth.
 
 ## Tests
 
-`npm test` compares the baked skinning with `SkinnedMesh`, checks foot sliding, direct jumps, lockstep, distances and culling, and for reactions the gaze, spreading, late events, return and priority; for daily life direct jumps, turns of speech, distances, steady movement and interruption.
+`npm test` compares the baked skinning with `SkinnedMesh`, checks foot sliding, direct jumps, lockstep, distances and culling, and for reactions the gaze, spreading, late events, return and priority; for daily life direct jumps, turns of speech, distances, steady movement and interruption. For swarms it checks distances, obstacles, speed and turns at every step of a minute, that the frame rate changes nothing, and that frames allocate nothing. `npm run bench` measures the time of a step on your machine.

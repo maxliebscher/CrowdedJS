@@ -1,9 +1,11 @@
 /**
  * The way from a flying state onto a perch: one curve of fifth degree with
  * given place and velocity at both ends and no acceleration there. At s = 1 the
- * result is the perch itself, to the last digit.
+ * result is the perch itself, to the last digit. `out` holds place and velocity
+ * and, on the way in, s as its last number.
  */
-export function curveAt(a, o, s, out) {
+export function curveAt(a, o, out) {
+  const s = out[6];
   const T = a[o + 12];
   const s2 = s * s;
   const s3 = s2 * s;
@@ -24,7 +26,6 @@ export function curveAt(a, o, s, out) {
     out[k] = h0 * p + h1 * v + h5 * q + h4 * w;
     out[3 + k] = d5 * (q - p) + d1 * v + d4 * w;
   }
-  return out;
 }
 /** Numbers per curve: place, velocity, perch, velocity there, duration, beginning. */
 export const CURVE = 14;

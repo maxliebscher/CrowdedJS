@@ -8,7 +8,7 @@ export const SPECIES = {
     medium: 'air', neighbours: 7, sight: 14,
     spacing: 1.15, gap: 0.42, body: 0.2, perchGap: 0.16,
     cruise: 10.5, speed: [7, 16], accel: 7, turn: 2.9, climb: 0.62, level: 0.9,
-    separate: 15, cohere: 6.5, align: 2.6, relay: 0.55, reunite: 1.1, wander: 1.5, reaction: 0.11,
+    separate: 15, cohere: 6.5, align: 2.6, relay: 0.55, reunite: 4, wander: 1.5, reaction: 0.11,
     bank: 1.2, roll: 7, beat: 9, glide: 0.35,
     wave: 17, carry: 70, dodge: 9, flash: 0.62,
     look: 2.4,
@@ -25,7 +25,7 @@ export const SPECIES = {
   },
   // Butterflies and the like: loose, wayward, each on its own course.
   insect: {
-    medium: 'air', neighbours: 5, sight: 3,
+    medium: 'air', neighbours: 6, sight: 3,
     spacing: 0.55, gap: 0.16, body: 0.07, perchGap: 0.1,
     cruise: 1.5, speed: [0.5, 3.2], accel: 5, turn: 6, climb: 0.9, level: 0.5,
     separate: 3, cohere: 0.7, align: 0.35, relay: 0, reunite: 0.15, wander: 4.2, reaction: 0.09,
@@ -35,10 +35,10 @@ export const SPECIES = {
   },
   // People crossing a square. They stay on the ground and never walk through each other.
   person: {
-    medium: 'ground', neighbours: 9, sight: 5,
+    medium: 'ground', neighbours: 7, sight: 5,
     spacing: 0.9, gap: 0.56, body: 0.28, perchGap: 0.56,
     cruise: 1.3, speed: [0, 2.6], accel: 3.2, turn: 3.6, climb: 0, level: 0,
-    separate: 0, cohere: 0, align: 0, relay: 0, reunite: 0, wander: 0, reaction: 0.12,
+    separate: 0, cohere: 0.12, align: 0.25, relay: 0, reunite: 0, wander: 0, reaction: 0.12,
     bank: 0, roll: 1, beat: 0.9, glide: 0,
     wave: 4, carry: 14, dodge: 2, flash: 0,
     look: 2.2,
@@ -49,8 +49,12 @@ const PAIRS = new Set(['speed']);
 
 /** A complete, checked species from a name or an object. */
 export function readSpecies(given = 'bird') {
-  const base = typeof given === 'string' ? SPECIES[given] : SPECIES[given?.like] ?? SPECIES.bird;
-  if (!base) throw new Error(`swarm: unknown species "${given}"; there are ${Object.keys(SPECIES).join(', ')}`);
+  if (given === null || (typeof given !== 'string' && typeof given !== 'object')) throw new TypeError('swarm: species must be a name or an object');
+  const base = typeof given === 'string' ? SPECIES[given] : SPECIES[given.like ?? 'bird'];
+  if (!base) throw new Error(`swarm: unknown species "${given.like ?? given}"; there are ${Object.keys(SPECIES).join(', ')}`);
+  if (typeof given === 'object') {
+    for (const key of Object.keys(given)) if (key !== 'like' && !(key in SPECIES.bird)) throw new TypeError(`swarm: unknown property "${key}" of the species; there are like, ${Object.keys(SPECIES.bird).join(', ')}`);
+  }
   const s = { ...base, ...(typeof given === 'object' ? given : null) };
   if (!['air', 'water', 'ground'].includes(s.medium)) throw new Error('swarm: medium is "air", "water" or "ground"');
   for (const key of Object.keys(SPECIES.bird)) {
@@ -61,5 +65,6 @@ export function readSpecies(given = 'bird') {
   if (s.neighbours < 1 || s.neighbours > 16 || !Number.isInteger(s.neighbours)) throw new RangeError('swarm: neighbours is a whole number from 1 to 16');
   if (!(s.gap > 0) || !(s.spacing >= s.gap)) throw new RangeError('swarm: spacing must be at least gap, and gap above 0');
   if (!(s.turn > 0) || !(s.speed[1] >= s.cruise) || s.speed[0] > s.cruise) throw new RangeError('swarm: cruise must lie within speed, and turn above 0');
+  for (const key of ['body', 'perchGap', 'sight', 'accel', 'reaction', 'wave', 'carry', 'look']) if (!(s[key] > 0)) throw new RangeError(`swarm: ${key} of the species must be above 0`);
   return s;
 }

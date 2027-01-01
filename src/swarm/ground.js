@@ -3,9 +3,11 @@ const { sqrt, min, max, abs } = Math;
 /**
  * Velocities on the ground that lead into nobody for the next moments. Every
  * neighbour and every wall allows one half of all velocities; the one closest
- * to the wish that all allow is taken (van den Berg et al. 2011).
+ * to the wish that all allow is taken (van den Berg et al. 2011,
+ * https://doi.org/10.1007/978-3-642-19457-3_1). `r` is the distance to keep, `tau` how many
+ * seconds ahead people look, `dt` the time in which those too close part.
  */
-export function createPlanner(capacity = 48) {
+export function createPlanner(r, tau, dt, capacity = 48) {
   // Each half-plane: a point on its edge and the direction into the allowed side.
   const px = new Float64Array(capacity);
   const pz = new Float64Array(capacity);
@@ -14,14 +16,17 @@ export function createPlanner(capacity = 48) {
   const soft = new Uint8Array(capacity); // may be loosened when nothing fits
   let count = 0;
   const out = new Float64Array(2);
+  const wish = new Float64Array(4); // x, z, fastest, and how far soft planes are moved back
+  // Numbers come in here and not as arguments, which would cost memory each time.
+  const who = new Float64Array(6); // from here to somebody, relative velocity, own velocity
+  const wall = new Float64Array(4); // normal, distance, and the seconds until it may be reached
 
-  function add(x, z, ax, az, loose) {
-    if (count === capacity) return;
-    px[count] = x; pz[count] = z; nx[count] = ax; nz[count] = az; soft[count++] = loose ? 1 : 0;
-  }
-
-  /** Closest allowed velocity to (wx, wz) within `fastest`, all soft planes moved back by `slack`. */
-  function solve(wx, wz, fastest, slack) {
+  /** Closest allowed velocity to the wish. */
+  function fits() {
+    const wx = wish[0];
+    const wz = wish[1];
+    const fastest = wish[2];
+    const slack = wish[3];
     let x = wx;
     let z = wz;
     const l = sqrt(x * x + z * z);
@@ -57,17 +62,23 @@ export function createPlanner(capacity = 48) {
   }
 
   return {
-    out,
+    out, wish, who, wall,
     begin() { count = 0; },
 
-    /** A wall at distance `d` along the normal (ax, az): come closer no faster than within `tau` seconds. */
-    wall(ax, az, d, tau) { add((-d / tau) * ax, (-d / tau) * az, ax, az, false); },
+    /** A wall: come closer no faster than to touch it after `wall[3]` seconds. */
+    addWall() {
+      if (count === capacity) return;
+      const k = -wall[2] / wall[3];
+      px[count] = k * wall[0]; pz[count] = k * wall[1]; nx[count] = wall[0]; nz[count] = wall[1]; soft[count++] = 0;
+    },
 
-    /**
-     * Somebody at (dx, dz) from here with the relative velocity (vx, vz) = own − other;
-     * `r` is the distance to keep, (ox, oz) the own velocity.
-     */
-    other(dx, dz, vx, vz, r, ox, oz, tau, dt) {
+    /** Somebody in `who`, with the relative velocity own − other, */
+    addOther() {
+      if (count === capacity) return;
+      const dx = who[0];
+      const dz = who[1];
+      const vx = who[2];
+      const vz = who[3];
       const d2 = dx * dx + dz * dz;
       const r2 = r * r;
       let ux;
@@ -101,21 +112,24 @@ export function createPlanner(capacity = 48) {
         ax = wx / w; az = wz / w;
         ux = (r / dt - w) * ax; uz = (r / dt - w) * az;
       }
-      add(ox + ux / 2, oz + uz / 2, ax, az, true);
+      px[count] = who[4] + ux / 2; pz[count] = who[5] + uz / 2; nx[count] = ax; nz[count] = az; soft[count++] = 1;
     },
 
-    solve(wx, wz, fastest) {
-      if (solve(wx, wz, fastest, 0)) return out;
+    /** The velocity for `wish` in `out`. */
+    solve() {
+      wish[3] = 0;
+      if (fits()) return;
       // Too crowded for everybody's half: loosen all evenly, as little as works.
       let low = 0;
       let high = 0.5;
-      while (high < 16 && !solve(wx, wz, fastest, high)) { low = high; high *= 2; }
+      for (wish[3] = high; high < 16 && !fits(); wish[3] = high) { low = high; high *= 2; }
       for (let i = 0; i < 6; i++) {
         const mid = (low + high) / 2;
-        if (solve(wx, wz, fastest, mid)) high = mid; else low = mid;
+        wish[3] = mid;
+        if (fits()) high = mid; else low = mid;
       }
-      if (!solve(wx, wz, fastest, high)) out[0] = out[1] = 0;
-      return out;
+      wish[3] = high;
+      if (!fits()) out[0] = out[1] = 0;
     },
   };
 }

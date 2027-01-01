@@ -58,6 +58,7 @@
     "build": "node tools/build.mjs",
     "measure": "npm run build && node tools/serve.mjs ?measure",
     "capture": "npm run build && node tools/serve.mjs ?capture",
+    "bench": "node tools/bench-swarm.mjs",
     "smoke": "node tools/pack.mjs",
     "types": "tsc --noEmit --module NodeNext --strict --target ES2022 test/consumer.ts"
   },

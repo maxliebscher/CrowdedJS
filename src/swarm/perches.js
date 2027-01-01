@@ -1,4 +1,5 @@
 import { createRandom } from '../random.js';
+import { positive } from './options.js';
 import { point } from './world.js';
 
 /**
@@ -9,8 +10,9 @@ import { point } from './world.js';
 export function perchLine(from, to, { spacing = 0.3, jitter = 0.25, sides = 2, vacant = 0, seed = 0 } = {}) {
   const a = point(from, 'from');
   const b = point(to, 'to');
-  if (!(spacing > 0)) throw new RangeError('swarm: spacing must be above 0');
+  positive(spacing, 'spacing');
   const random = createRandom(seed, 61);
+  if (sides !== 1 && sides !== 2) throw new RangeError('swarm: sides is 1 or 2');
   const length = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]);
   const count = Math.floor(length / spacing);
   const across = Math.atan2(-(b[2] - a[2]), b[0] - a[0]);
@@ -31,7 +33,7 @@ export function perchLine(from, to, { spacing = 0.3, jitter = 0.25, sides = 2, v
  */
 export function perchArea({ center = [0, 0], size = [10, 10], count = 100, spacing = 0.35, height = () => 0, accept = null, heading = null, seed = 0 } = {}) {
   if (!Number.isInteger(count) || count < 0 || count > 100000) throw new RangeError('swarm: count is a whole number up to 100,000');
-  if (!(spacing > 0)) throw new RangeError('swarm: spacing must be above 0');
+  positive(spacing, 'spacing');
   const random = createRandom(seed, 62);
   const taken = new Map();
   const perches = [];
