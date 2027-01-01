@@ -3,7 +3,7 @@ import { maxCount, nearCount, swarm } from './flight.js';
 
 export const sizes = [nearCount, 320, 2000, maxCount];
 export const views = [
-  {id:'meadow', name:'Over the meadow', line:'Tap to draw the swarm closer.', duration:6},
+  {id:'meadow', name:'Over the meadow', line:'Tap to gather them, drag to look.', duration:6},
   {id:'landing', name:'A soft landing', line:'Follow one down to a daisy.', duration:5.8},
   {id:'wave', name:'The startle wave', line:'A ripple runs left to right.', duration:4.7},
   {id:'swarm', name:'Inside the swarm', line:'Each flies its own path.', duration:5.8, wide:true},

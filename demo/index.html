@@ -37,7 +37,7 @@
 <body>
   <main aria-label="Monarch Valley">
     <img id="still" src="./monarch.webp" fetchpriority="high" alt="Monarch butterflies over a meadow at sunset">
-    <canvas id="flight" aria-label="Monarch Valley. Swipe left or right to change views. Tap the meadow to gather the butterflies."></canvas>
+    <canvas id="flight" aria-label="Monarch Valley. Tap the meadow to gather the butterflies, drag to look around. Space pauses, arrow keys change views."></canvas>
   </main>
 
   <footer>
@@ -45,6 +45,10 @@
       <nav class="story" aria-label="Monarch Valley views">
         <button id="previous" class="arrow" aria-label="Previous view" aria-keyshortcuts="ArrowLeft" disabled>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>
+        </button>
+        <button id="next" class="arrow" aria-label="Next view" aria-keyshortcuts="ArrowRight" disabled>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+          <svg class="progress" viewBox="0 0 54 54" aria-hidden="true"><circle cx="27" cy="27" r="25" pathLength="1"/></svg>
         </button>
         <div id="copy" aria-live="off" aria-atomic="true">
           <h1>
@@ -55,9 +59,8 @@
           </h1>
           <p id="line">Opening the valley…</p>
         </div>
-        <button id="next" class="arrow" aria-label="Next view" aria-keyshortcuts="ArrowRight" disabled>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
-          <svg class="progress" viewBox="0 0 54 54" aria-hidden="true"><circle cx="27" cy="27" r="25" pathLength="1"/></svg>
+        <button id="pause" class="arrow" aria-label="Pause" aria-pressed="false" aria-keyshortcuts="Space" title="Pause (space)" disabled>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path class="off" d="M8 5v14M16 5v14"/><path class="on" d="m8 5 11 7-11 7z"/></svg>
         </button>
       </nav>
 

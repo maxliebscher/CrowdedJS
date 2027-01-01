@@ -46,7 +46,7 @@ Each image opens that view of Monarch Valley.
   <a href="https://maxliebscher.github.io/CrowdedJS/?view=sun"><img src="docs/media/view-sun.webp" width="100%" alt="The whole swarm against the low sun"></a>
 </p>
 
-The [demo](https://maxliebscher.github.io/CrowdedJS/) plays through these views. Your first input takes over: use the arrow buttons or keys, swipe, or select the title to jump to a view. The four size buttons change the population from 96 to 12,000. Tap the meadow to gather the butterflies or Shift-click to scatter them. Reduced motion shows still views.
+The [demo](https://maxliebscher.github.io/CrowdedJS/) plays through these views. Your first input takes over: use the arrow buttons or keys, swipe along the bar, or select the title to jump to a view. **Space** pauses and a drag looks around. The four size buttons change the population from 96 to 12,000. Tap the meadow to gather the butterflies or Shift-click to scatter them. Reduced motion shows still views.
 
 ## Quick start
 

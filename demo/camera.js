@@ -1,4 +1,4 @@
-import { PerspectiveCamera } from 'three';
+import { PerspectiveCamera, Vector3 } from 'three';
 import { monarchSize } from './flight.js';
 
 export function valleyCamera(aspect) {
@@ -21,6 +21,49 @@ export function placeCamera(camera,time,yaw,pitch) {
   const x=.135*Math.sin(time*.49)+yaw*.23;
   camera.position.set(x,1.42+.044*Math.sin(time*.61)+pitch*.07,5.2+.11*Math.cos(time*.41));
   camera.lookAt(x*.2+yaw*.38,.87+pitch*.35,0);
+}
+
+// Looking around with a drag. The offsets are small, so the edges of the set
+// stay out of the picture, and they glide back to the directed view.
+// Upwards the sky has hardly any room left in its corners.
+const reach={yaw:.15,pitch:.1,up:0}, rest=3;
+export function lookAround() {
+  let yaw=0, pitch=0, goalYaw=0, goalPitch=0, idle=0;
+  const clamp=(v,limit)=>Math.max(-limit,Math.min(limit,v));
+  const forward=new Vector3(), pivot=new Vector3(), arm=new Vector3(), right=new Vector3(), up=new Vector3(0,1,0);
+  return {
+    get yaw(){ return yaw; },
+    get pitch(){ return pitch; },
+    get moving(){ return Math.abs(goalYaw-yaw)+Math.abs(goalPitch-pitch)>1e-4 || goalYaw!==0 || goalPitch!==0; },
+    // Fractions of the picture's width and height.
+    drag(x,y) {
+      goalYaw=clamp(goalYaw-x*.7,reach.yaw);
+      goalPitch=Math.min(reach.up,clamp(goalPitch-y*.4,reach.pitch));
+      idle=0;
+    },
+    reset() { yaw=pitch=goalYaw=goalPitch=idle=0; },
+    update(dt) {
+      idle+=dt;
+      if(idle>rest) goalYaw=goalPitch=0;
+      const share=1-Math.exp(-7*dt);
+      yaw+=(goalYaw-yaw)*share;
+      pitch+=(goalPitch-pitch)*share;
+      if(!goalYaw && !goalPitch && Math.abs(yaw)+Math.abs(pitch)<1e-4) yaw=pitch=0;
+    },
+    // Circle a point ahead of the lens. Far views turn less, and never below the grass.
+    apply(camera,distance) {
+      if(!yaw && !pitch) return;
+      camera.getWorldDirection(forward);
+      pivot.copy(camera.position).addScaledVector(forward,distance);
+      arm.copy(camera.position).sub(pivot);
+      const share=Math.min(1,6/distance);
+      right.crossVectors(forward,up).normalize();
+      arm.applyAxisAngle(up,yaw*share).applyAxisAngle(right.applyAxisAngle(up,yaw*share),pitch*share);
+      camera.position.copy(pivot).add(arm);
+      camera.position.y=Math.max(.35,camera.position.y);
+      camera.lookAt(pivot);
+    },
+  };
 }
 
 export function frameView(camera,view,time,subject) {
