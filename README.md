@@ -139,6 +139,10 @@ Then open [Monarch Valley](http://127.0.0.1:5320/CrowdedJS/). `npm run build` wr
 - The demo can show up to 12,000 butterflies. Each has its own flight path and wing timing. Distant wings use simpler geometry and may overlap. Capacity depends on the device and model.
 - The optional `crowdedjs/people` generator is experimental and may change.
 
+## Planned
+
+- **Swarm behaviour in the library.** Flocking, avoiding each other and obstacles, landing and taking off again, and fleeing from a disturbance, for birds, fish, insects and people. Today this logic is part of the demo.
+
 ## Licence
 
 [MIT license](LICENSE) · [Third-party notices](NOTICE)
