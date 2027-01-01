@@ -1,0 +1,25 @@
+CrowdedJS
+
+CrowdedJS uses the MIT license in LICENSE (license.txt on the demo site).
+The library imports Three.js as a peer. The package does not bundle a
+renderer or any demo build tools.
+
+Monarch Valley
+
+The static site includes the Three.js browser modules, BufferGeometryUtils
+(merge.js), DepthOfFieldNode and GaussianBlurNode. The meadow, soil, horizon and preview are generated using the
+libraries below. Their licenses and the upstream notice accompany the site.
+
+Three.js — MIT (three-license.txt)
+Copyright © 2010-2026 three.js authors
+
+WeedsJS — plants and trees — MIT (weedsjs-license.txt)
+Copyright (c) 2026 maxliebscher
+
+GroundsJS — terrain and soil — Apache License 2.0
+Copyright 2026 Max Liebscher
+This product includes GroundsJS by Max Liebscher.
+See groundsjs-license.txt and groundsjs-notice.txt.
+
+AllWeatherJS — sky, sunlight and haze — MIT (allweatherjs-license.txt)
+Copyright (c) 2026 Max Liebscher and AllWeatherJS contributors

@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#2a1c22">
+  <meta name="description" content="Follow a monarch to a daisy and watch a wave of wings travel across a sunlit valley. An interactive CrowdedJS demo.">
+  <title>Monarch Valley · CrowdedJS</title>
+  <link rel="icon" href="data:,">
+  <script>
+    if(new URLSearchParams(location.search).has('film')) document.documentElement.classList.add('film');
+  </script>
+  <link rel="stylesheet" href="./style.css">
+  <link rel="preload" href="./meadow.bin" as="fetch" crossorigin>
+  <link rel="preload" href="./horizon.webp" as="image" crossorigin>
+  <link rel="preload" href="./soil.webp" as="image" crossorigin>
+  <script type="importmap">
+    { "imports": {
+      "three": "./three.webgpu.js",
+      "three/webgpu": "./three.webgpu.js",
+      "three/tsl": "./three.tsl.js",
+      "three/addons/utils/BufferGeometryUtils.js": "./merge.js",
+      "three/addons/tsl/display/DepthOfFieldNode.js": "./DepthOfFieldNode.js",
+      "crowdedjs": "./src/index.js",
+      "crowdedjs/nodes": "./src/nodes.js"
+    } }
+  </script>
+  <link rel="modulepreload" href="./three.core.js">
+  <link rel="modulepreload" href="./three.webgpu.js">
+  <link rel="modulepreload" href="./three.tsl.js">
+  <link rel="modulepreload" href="./src/index.js">
+  <link rel="modulepreload" href="./src/nodes.js">
+  <link rel="modulepreload" href="./tour.js">
+  <link rel="modulepreload" href="./wing.js">
+  <link rel="modulepreload" href="./valley.js">
+</head>
+<body>
+  <main aria-label="Monarch Valley">
+    <img id="still" src="./monarch.webp" fetchpriority="high" alt="Monarch butterflies over a meadow at sunset">
+    <canvas id="flight" aria-label="Monarch Valley. Swipe left or right to change views. Tap the meadow to gather the butterflies."></canvas>
+  </main>
+
+  <footer>
+    <div class="bar">
+      <nav class="story" aria-label="Monarch Valley views">
+        <button id="previous" class="arrow" aria-label="Previous view" aria-keyshortcuts="ArrowLeft" disabled>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>
+        </button>
+        <div id="copy" aria-live="off" aria-atomic="true">
+          <h1>
+            <button id="choose" aria-controls="views" aria-expanded="false" title="Choose a view" disabled>
+              <span id="name">Over the meadow</span>
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 10 5-5 5 5"/></svg>
+            </button>
+          </h1>
+          <p id="line">Opening the valley…</p>
+        </div>
+        <button id="next" class="arrow" aria-label="Next view" aria-keyshortcuts="ArrowRight" disabled>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+          <svg class="progress" viewBox="0 0 54 54" aria-hidden="true"><circle cx="27" cy="27" r="25" pathLength="1"/></svg>
+        </button>
+      </nav>
+
+      <div id="options">
+        <div class="population" role="group" aria-label="Swarm size">
+          <svg class="butterfly" viewBox="0 0 32 28" aria-hidden="true">
+            <path d="M16 13C13 8 6 1 2 3c-2 2 2 11 7 12-6 2-3 10 1 10 4 0 6-7 6-11 0 4 2 11 6 11 4 0 7-8 1-10 5-1 9-10 7-12-4-2-11 5-14 10Zm0 6v-8l-3-6m3 6 3-6M7 8l8 6-5 5m15-11-8 6 5 5"/>
+          </svg>
+          <span id="size">Swarm size</span>
+          <div class="choices">
+            <button disabled>Few</button>
+            <button disabled aria-pressed="true">Some</button>
+            <button disabled>Many</button>
+            <button disabled>All</button>
+          </div>
+        </div>
+        <a href="https://github.com/maxliebscher/CrowdedJS" target="_blank" rel="noopener" aria-label="CrowdedJS source code on GitHub">
+          <span>Crowded<em>JS</em></span>
+          <svg class="external" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 16 16 4M5 4h11v11"/></svg>
+          <svg class="code" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 6-5 6 5 6m10-12 5 6-5 6M14 4l-4 16"/></svg>
+        </a>
+      </div>
+      <nav id="views" aria-label="Choose a view" hidden>
+        <button>Meadow</button>
+        <button>Landing</button>
+        <button>Wave</button>
+        <button>Swarm</button>
+        <button>Sunset</button>
+      </nav>
+    </div>
+  </footer>
+
+  <script type="module">
+    const film=document.documentElement.classList.contains('film');
+    try {
+      if(film) {
+        const {prepareFilm}=await import('./film.js');
+        window.film=await prepareFilm(document.getElementById('flight'));
+      } else {
+        await import('./main.js');
+      }
+    } catch(error) {
+      console.error(error);
+      if(film) window.filmError=error.message;
+      else document.getElementById('line').textContent='Reload to retry the live view.';
+    }
+  </script>
+</body>
+</html>

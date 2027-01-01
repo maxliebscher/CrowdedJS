@@ -1,0 +1,70 @@
+{
+  "name": "crowdedjs",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  },
+  "type": "module",
+  "description": "Draw independently animated instances of Three.js models with baked clips and GPU skinning.",
+  "types": "./types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./types/index.d.ts",
+      "import": "./src/index.js",
+      "default": "./src/index.js"
+    },
+    "./behaviour": {
+      "types": "./types/behaviour.d.ts",
+      "import": "./src/behaviour/index.js",
+      "default": "./src/behaviour/index.js"
+    },
+    "./people": {
+      "types": "./types/people.d.ts",
+      "import": "./src/people/index.js",
+      "default": "./src/people/index.js"
+    },
+    "./nodes": {
+      "types": "./types/nodes.d.ts",
+      "import": "./src/nodes.js",
+      "default": "./src/nodes.js"
+    },
+    "./body": {
+      "types": "./types/body.d.ts",
+      "import": "./src/body/index.js",
+      "default": "./src/body/index.js"
+    }
+  },
+  "files": [
+    "src",
+    "types",
+    "LICENSE",
+    "NOTICE",
+    "README.md",
+    "docs/monarch.webp",
+    "docs/API.md",
+    "example/consumer.mjs"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "test": "node --test --test-concurrency=1 test/*.test.mjs",
+    "example": "npm run build && node tools/serve.mjs",
+    "build": "node tools/build.mjs",
+    "measure": "npm run build && node tools/serve.mjs ?measure",
+    "capture": "npm run build && node tools/serve.mjs ?capture",
+    "smoke": "node tools/pack.mjs",
+    "types": "tsc --noEmit --module NodeNext --strict --target ES2022 test/consumer.ts"
+  },
+  "peerDependencies": {
+    "three": ">=0.185.1 <0.189"
+  },
+  "devDependencies": {
+    "@types/three": "0.187.0",
+    "allweatherjs": "https://codeload.github.com/maxliebscher/AllWeatherJS/tar.gz/db001140d5542a754cfce6f6187aa38bc7ac2180",
+    "groundsjs": "https://codeload.github.com/maxliebscher/GroundsJS/tar.gz/93b9aae9fc861dbfb7547db051c96b70311c363c",
+    "three": "^0.187.0",
+    "typescript": "5.9.3",
+    "weedsjs": "https://codeload.github.com/maxliebscher/WeedsJS/tar.gz/5f4d733381b2a1b31ca0ab436f7102cdd41bae14"
+  }
+}

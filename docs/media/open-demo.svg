@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="356" height="76" viewBox="0 0 356 76" role="img" aria-labelledby="title">
+  <title id="title">Open the live demo</title>
+  <rect x="2" y="2" width="352" height="72" rx="36" fill="#2a1c22" stroke="#f59a45" stroke-width="2"/>
+  <g transform="translate(44 38) rotate(-12)">
+    <path d="M-1 -3C-6 -17 -20 -20 -22 -14C-22 -6 -14 2 -2 1Z M1 -3C6 -17 20 -20 22 -14C22 -6 14 2 2 1Z" fill="#f59a45"/>
+    <path d="M-2 2C-14 1 -17 9 -12 14C-6 17 -2 10 -1 4Z M2 2C14 1 17 9 12 14C6 17 2 10 1 4Z" fill="#d9742a"/>
+    <path d="M-2 -2L-17 -14M-2 -1L-18 -7M2 -2L17 -14M2 -1L18 -7M-2 3L-11 11M2 3L11 11" stroke="#2a1c22" stroke-width="1.4" fill="none"/>
+    <path d="M0 -7V12M0 -6L-6 -17M0 -6L6 -17" stroke="#f1e5d8" stroke-width="2" stroke-linecap="round" fill="none"/>
+  </g>
+  <text x="81" y="46" fill="#f1e5d8" font-family="Arial, Helvetica, sans-serif" font-weight="bold" font-size="21.5" textLength="200" lengthAdjust="spacingAndGlyphs">Open the live demo</text>
+  <path d="M305 29l10 9-10 9m-11-9h20" stroke="#f59a45" stroke-linecap="round" stroke-linejoin="round" stroke-width="3" fill="none"/>
+</svg>
