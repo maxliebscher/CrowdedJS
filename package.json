@@ -1,8 +1,25 @@
 {
   "name": "crowdedjs",
   "version": "0.1.0",
-  "private": true,
   "license": "MIT",
+  "homepage": "https://maxliebscher.github.io/CrowdedJS/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/maxliebscher/CrowdedJS.git"
+  },
+  "bugs": {
+    "url": "https://github.com/maxliebscher/CrowdedJS/issues"
+  },
+  "keywords": [
+    "three",
+    "threejs",
+    "webgpu",
+    "webgl2",
+    "crowd",
+    "instancing",
+    "skinning",
+    "animation"
+  ],
   "engines": {
     "node": ">=22"
   },
@@ -42,7 +59,6 @@
     "LICENSE",
     "NOTICE",
     "README.md",
-    "docs/monarch.webp",
     "docs/API.md",
     "example/consumer.mjs"
   ],
@@ -66,5 +82,8 @@
     "three": "^0.187.0",
     "typescript": "5.9.3",
     "weedsjs": "https://codeload.github.com/maxliebscher/WeedsJS/tar.gz/5f4d733381b2a1b31ca0ab436f7102cdd41bae14"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }
