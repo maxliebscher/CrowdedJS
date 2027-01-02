@@ -12,13 +12,13 @@
 </p>
 
 <p align="center">
-  <a href="https://maxliebscher.github.io/CrowdedJS/"><img src="docs/media/open-demo.svg" width="300" alt="Open the live demo"></a>
+  <a href="https://maxliebscher.github.io/CrowdedJS/"><img src="https://raw.githubusercontent.com/maxliebscher/CrowdedJS/main/docs/media/open-demo.svg" width="300" alt="Open the live demo"></a>
 </p>
 
 <p align="center">
   <a href="https://maxliebscher.github.io/CrowdedJS/promo/CrowdedJS-Launch.mp4"><picture>
-    <source media="(prefers-reduced-motion: reduce)" srcset="docs/media/launch.jpg">
-    <img src="docs/media/launch.webp" width="100%" alt="CrowdedJS launch film. A swarm of monarch butterflies over a meadow against a low sun.">
+    <source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/maxliebscher/CrowdedJS/main/docs/media/launch.jpg">
+    <img src="https://raw.githubusercontent.com/maxliebscher/CrowdedJS/main/docs/media/launch.webp" width="100%" alt="CrowdedJS launch film. A swarm of monarch butterflies over a meadow against a low sun.">
   </picture></a>
 </p>
 
@@ -27,7 +27,7 @@
   <a href="#gallery">Gallery</a> ·
   <a href="#quick-start">Quick start</a> ·
   <a href="#api">API</a> ·
-  <a href="docs/API.md#webgpu">WebGPU</a> ·
+  <a href="https://github.com/maxliebscher/CrowdedJS/blob/main/docs/API.md#webgpu">WebGPU</a> ·
   <a href="#limits">Limits</a> ·
   <a href="#licence">MIT</a>
 </p>
@@ -39,21 +39,21 @@ CrowdedJS samples animation clips once, then draws many copies of the model with
 Each image opens that view of Monarch Valley.
 
 <p>
-  <a href="https://maxliebscher.github.io/CrowdedJS/?view=meadow"><img src="docs/media/view-meadow.webp" width="49%" alt="Monarchs over a flowering meadow below violet hills"></a>
-  <a href="https://maxliebscher.github.io/CrowdedJS/?view=landing"><img src="docs/media/view-landing.webp" width="49%" alt="A monarch lands on a daisy"></a>
-  <a href="https://maxliebscher.github.io/CrowdedJS/?view=wave"><img src="docs/media/view-wave.webp" width="49%" alt="A startle wave crosses the butterflies"></a>
-  <a href="https://maxliebscher.github.io/CrowdedJS/?view=swarm"><img src="docs/media/view-swarm.webp" width="49%" alt="Thousands of butterflies, seen from inside the swarm"></a>
-  <a href="https://maxliebscher.github.io/CrowdedJS/?view=sun"><img src="docs/media/view-sun.webp" width="100%" alt="The whole swarm against the low sun"></a>
+  <a href="https://maxliebscher.github.io/CrowdedJS/?view=meadow"><img src="https://raw.githubusercontent.com/maxliebscher/CrowdedJS/main/docs/media/view-meadow.webp" width="49%" alt="Monarchs over a flowering meadow below violet hills"></a>
+  <a href="https://maxliebscher.github.io/CrowdedJS/?view=landing"><img src="https://raw.githubusercontent.com/maxliebscher/CrowdedJS/main/docs/media/view-landing.webp" width="49%" alt="A monarch lands on a daisy"></a>
+  <a href="https://maxliebscher.github.io/CrowdedJS/?view=wave"><img src="https://raw.githubusercontent.com/maxliebscher/CrowdedJS/main/docs/media/view-wave.webp" width="49%" alt="A startle wave crosses the butterflies"></a>
+  <a href="https://maxliebscher.github.io/CrowdedJS/?view=swarm"><img src="https://raw.githubusercontent.com/maxliebscher/CrowdedJS/main/docs/media/view-swarm.webp" width="49%" alt="Thousands of butterflies, seen from inside the swarm"></a>
+  <a href="https://maxliebscher.github.io/CrowdedJS/?view=sun"><img src="https://raw.githubusercontent.com/maxliebscher/CrowdedJS/main/docs/media/view-sun.webp" width="100%" alt="The whole swarm against the low sun"></a>
 </p>
 
 The [demo](https://maxliebscher.github.io/CrowdedJS/) plays through these views. Your first input takes over: use the arrow buttons or keys, swipe along the bar, or select the title to jump to a view. **Space** pauses and a drag looks around. The four size buttons change the population from 96 to 12,000. Tap the meadow to gather the butterflies or Shift-click to scatter them. Reduced motion shows still views.
 
 ## Quick start
 
-Use Node.js 22 or later. Three.js is the only peer dependency. If you already have a compatible version (`>=0.185.1 <0.189`), omit it from the command.
+Use Node.js 22 or later. Three.js is the only peer dependency (`>=0.185.1 <0.189`).
 
 ```sh
-npm install three@0.187.0 git+https://github.com/maxliebscher/CrowdedJS.git
+npm install crowdedjs three
 ```
 
 ### Try it without a model file
@@ -80,7 +80,7 @@ marker.geometry.dispose();
 marker.material.dispose();
 ```
 
-In a checkout, run the same [example](example/consumer.mjs) with `node example/consumer.mjs` after `npm ci`.
+In a checkout, run the same [example](https://github.com/maxliebscher/CrowdedJS/blob/main/example/consumer.mjs) with `node example/consumer.mjs` after `npm ci`.
 
 ### Use your own animation
 
@@ -106,7 +106,7 @@ renderer.setAnimationLoop(ms => {
 
 The first clip loops at different speeds and phases. Use `clip` on a figure to choose another clip, or `follow` to move it along a path. Pass shadow-casting lights as the third argument to `setTime` for shadow culling. When the scene closes, stop the loop, remove `crowd.object` and dispose of the crowd and model.
 
-For WebGPU, use [node materials](docs/API.md#webgpu). The [API reference](docs/API.md) covers paths, formations, timed reactions and integration with an existing render loop. TypeScript declarations are included.
+For WebGPU, use [node materials](https://github.com/maxliebscher/CrowdedJS/blob/main/docs/API.md#webgpu). The [API reference](https://github.com/maxliebscher/CrowdedJS/blob/main/docs/API.md) covers paths, formations, timed reactions and integration with an existing render loop. TypeScript declarations are included.
 
 ## API
 
@@ -120,7 +120,7 @@ For WebGPU, use [node materials](docs/API.md#webgpu). The [API reference](docs/A
 | `createBehaviour` | Who does what and when, without drawing. Also `crowdedjs/behaviour`. |
 | `nodeMaterials` from `crowdedjs/nodes` | The same crowd with `WebGPURenderer`. |
 
-The [API reference](docs/API.md) covers the options, formations, timed reactions and integration with an existing render loop.
+The [API reference](https://github.com/maxliebscher/CrowdedJS/blob/main/docs/API.md) covers the options, formations, timed reactions and integration with an existing render loop.
 
 ## Run the demo locally
 
@@ -129,7 +129,7 @@ npm ci
 npm run example
 ```
 
-Then open [Monarch Valley](http://127.0.0.1:5320/CrowdedJS/). `npm run build` writes the standalone site to `out/CrowdedJS/`. Serve it over HTTPS or localhost. The demo tries WebGPU first and falls back to WebGL 2. The foreground is 3D and the distant mountains are a fixed panorama. The scripts in [tools/bake](tools/bake/) generated `demo/horizon.webp` and `demo/soil.webp`.
+Then open [Monarch Valley](http://127.0.0.1:5320/CrowdedJS/). `npm run build` writes the standalone site to `out/CrowdedJS/`. Serve it over HTTPS or localhost. The demo tries WebGPU first and falls back to WebGL 2. The foreground is 3D and the distant mountains are a fixed panorama. The scripts in [tools/bake](https://github.com/maxliebscher/CrowdedJS/tree/main/tools/bake) generated `demo/horizon.webp` and `demo/soil.webp`.
 
 ## Limits
 
@@ -145,4 +145,4 @@ Then open [Monarch Valley](http://127.0.0.1:5320/CrowdedJS/). `npm run build` wr
 
 ## Licence
 
-[MIT license](LICENSE) · [Third-party notices](NOTICE)
+[MIT license](https://github.com/maxliebscher/CrowdedJS/blob/main/LICENSE) · [Third-party notices](https://github.com/maxliebscher/CrowdedJS/blob/main/NOTICE)
